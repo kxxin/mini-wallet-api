@@ -3,6 +3,8 @@ target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+step2_conversation.txt
+step3a_conversation.txt
 
 ### STS ###
 .apt_generated
