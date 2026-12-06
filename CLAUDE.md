@@ -35,4 +35,4 @@ Goal: a small REST API for wallet accounts and money transfers.
 - Do not edit CLAUDE.md or AI_LOG.md unless I ask.
 
 ## Current step
-Step 2: data model (entities + repositories only).
+Step 3: REST API endpoints and business rules.
