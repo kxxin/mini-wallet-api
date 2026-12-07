@@ -12,6 +12,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(name = "accounts")
@@ -44,7 +45,8 @@ public class Account {
     @PrePersist
     void onCreate() {
         if (createdAt == null) {
-            createdAt = Instant.now();
+            // Match the DB column precision so the POST response equals a later GET.
+            createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
         }
     }
 

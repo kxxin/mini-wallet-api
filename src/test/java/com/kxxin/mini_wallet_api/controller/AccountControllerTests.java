@@ -1,5 +1,6 @@
 package com.kxxin.mini_wallet_api.controller;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -7,6 +8,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -39,6 +41,25 @@ class AccountControllerTests {
                 .andExpect(jsonPath("$.ownerName").value("Alice"))
                 .andExpect(jsonPath("$.balance").value(100.50))
                 .andExpect(jsonPath("$.createdAt").value(notNullValue()));
+    }
+
+    @Test
+    void createdAtInPostResponseMatchesLaterGet() throws Exception {
+        String created = mockMvc.perform(post("/accounts")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"ownerName": "Carol", "initialBalance": 1}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Number id = JsonPath.read(created, "$.id");
+
+        String fetched = mockMvc.perform(get("/accounts/" + id))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(JsonPath.<String>read(fetched, "$.createdAt"))
+                .isEqualTo(JsonPath.<String>read(created, "$.createdAt"));
     }
 
     @Test

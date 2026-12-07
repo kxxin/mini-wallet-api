@@ -14,6 +14,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(name = "transfers")
@@ -63,7 +64,8 @@ public class Transfer {
     @PrePersist
     void onCreate() {
         if (createdAt == null) {
-            createdAt = Instant.now();
+            // Match the DB column precision so a replayed response equals the original.
+            createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
         }
     }
 
