@@ -14,6 +14,7 @@ import com.kxxin.mini_wallet_api.repository.TransferRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -75,6 +76,16 @@ public class TransferService {
         Transfer saved = transfers.save(
                 new Transfer(fromId, toId, request.amount(), idempotencyKey, TransferStatus.COMPLETED));
         return TransferResponse.from(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List<TransferResponse> listForAccount(Long accountId) {
+        if (!accounts.existsById(accountId)) {
+            throw new AccountNotFoundException(accountId);
+        }
+        return transfers.findAllByAccountNewestFirst(accountId).stream()
+                .map(TransferResponse::from)
+                .toList();
     }
 
     /**

@@ -6,6 +6,7 @@ target/
 step2_conversation.txt
 step3a_conversation.txt
 step3b_conversation.txt
+step3c_conversation.txt
 
 ### STS ###
 .apt_generated
